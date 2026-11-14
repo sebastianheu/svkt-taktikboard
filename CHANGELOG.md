@@ -5,6 +5,11 @@ Zu jeder Änderung steht, **wie du sie prüfen kannst**. Mit ⚠️ markierte Pu
 
 ## 1. Letzte Änderungen (Nov 2026)
 
+### Neuer Frame übernimmt die Einstellungen des aktuellen Frames (14.11.2026)
+- „Neuer Frame“ übernimmt jetzt Standzeit und Übergangszeit des aktuellen Frames (vorher immer 1,0 s / 1,0 s), dazu wie bisher alle Positionen. Kurven der Laufwege werden bewusst **nicht** übernommen (sie gehören zum Weg zum nächsten Frame).
+- Farben, „Hintergrund anzeigen“, Schriftgröße usw. sind Eigenschaften des Elements und gelten ohnehin in allen Frames gleich.
+- Prüfen: Bei Frame 1 Zeiten auf z. B. 2,5 s / 0,4 s stellen → „Neuer Frame“ → neuer Frame zeigt 2,5 s / 0,4 s.
+
 ### Neue Vorlagen-Rolle „Manndeckung“ (14.11.2026)
 - Im Vorlagen-Modus gibt es bei Spieler-Icons die Standard-Rolle **Manndeckung**. Automatische Besetzung gewichtet: Zweikampf (3), Kopfball, Stärke, Schnelligkeit (je 2), Größe, Spielintelligenz (je 1).
 - Prüfen: Vorlage öffnen, Spieler-Icon auswählen → „Standard-Rolle“ → Manndeckung. „Vorlage anwenden“ → „Automatisch bestmöglich besetzen“ → zweikampf- und kopfballstarke Spielerin landet auf der Rolle.
