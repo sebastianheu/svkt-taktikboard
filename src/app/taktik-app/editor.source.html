@@ -5982,16 +5982,13 @@
       if (base && base.pos[el.id]) newPos[el.id] = { ...base.pos[el.id] };
     }
     // Alle Frame-Einstellungen des Basis-Frames übernehmen (Standzeit,
-    // Übergangszeit und künftige frame-bezogene Felder), statt sie auf
-    // Standardwerte zurückzusetzen. Ausgenommen: die Kurven (`curves`) —
-    // sie gehören zum Laufweg vom Basis-Frame zu seinem Nachfolger und
-    // würden auf einem neuen Weg ungewollte Bögen erzeugen. Farben,
+    // Übergangszeit, Kurven der Laufwege und künftige frame-bezogene
+    // Felder), statt sie auf Standardwerte zurückzusetzen. Farben,
     // Hintergrund an/aus usw. sind Element-Eigenschaften und gelten ohnehin
     // in allen Frames.
     const frame = base ? JSON.parse(JSON.stringify(base)) : { holdMs: 1000, transitionMs: 1000 };
     frame.id = uid('f');
     frame.pos = newPos;
-    delete frame.curves;
     if (!(frame.holdMs >= 0)) frame.holdMs = 1000;
     if (!(frame.transitionMs >= 0)) frame.transitionMs = 1000;
     state.frames.push(frame);

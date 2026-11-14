@@ -6,9 +6,9 @@ Zu jeder Änderung steht, **wie du sie prüfen kannst**. Mit ⚠️ markierte Pu
 ## 1. Letzte Änderungen (Nov 2026)
 
 ### Neuer Frame übernimmt die Einstellungen des aktuellen Frames (14.11.2026)
-- „Neuer Frame“ übernimmt jetzt Standzeit und Übergangszeit des aktuellen Frames (vorher immer 1,0 s / 1,0 s), dazu wie bisher alle Positionen. Kurven der Laufwege werden bewusst **nicht** übernommen (sie gehören zum Weg zum nächsten Frame).
+- „Neuer Frame“ übernimmt jetzt Standzeit und Übergangszeit des aktuellen Frames (vorher immer 1,0 s / 1,0 s), dazu wie bisher alle Positionen und zusätzlich die Kurven der Laufwege.
 - Farben, „Hintergrund anzeigen“, Schriftgröße usw. sind Eigenschaften des Elements und gelten ohnehin in allen Frames gleich.
-- Prüfen: Bei Frame 1 Zeiten auf z. B. 2,5 s / 0,4 s stellen → „Neuer Frame“ → neuer Frame zeigt 2,5 s / 0,4 s.
+- Prüfen: Bei Frame 1 Zeiten auf z. B. 2,5 s / 0,4 s stellen → „Neuer Frame“ → neuer Frame zeigt 2,5 s / 0,4 s. Einen Laufweg von Frame 1 zu Frame 2 krümmen, auf Frame 2 „Neuer Frame“ → der Weg von Frame 2 zu Frame 3 ist genauso gekrümmt.
 
 ### Neue Vorlagen-Rolle „Manndeckung“ (14.11.2026)
 - Im Vorlagen-Modus gibt es bei Spieler-Icons die Standard-Rolle **Manndeckung**. Automatische Besetzung gewichtet: Zweikampf (3), Kopfball, Stärke, Schnelligkeit (je 2), Größe, Spielintelligenz (je 1).
