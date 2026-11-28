@@ -8636,7 +8636,9 @@
     if (entry) {
       if (fromFolderId && fromFolderId !== ALL_FOLDER_ID) removeEntryFromFolder(entry, fromFolderId);
       if (!isVirtual) addEntryToFolder(entry, targetId);
-      openFolderExclusive(targetId);
+      // Bewusst KEIN openFolderExclusive(targetId): Der Zielordner bleibt
+      // zu, der Ordner, aus dem verschoben wurde, bleibt offen — man
+      // arbeitet dort weiter und öffnet Ordner selbst.
     }
     renderFolderMenu();
     renderLibraryList();
@@ -8742,8 +8744,8 @@
       folders.push(folder);
       persistFolders();
       addEntryToFolder(entry, folder.id);
-      state.activeFolderId = folder.id;
-      openFolderExclusive(folder.id);
+      // Neuer Ordner bleibt zu, der aktuelle Ordner bleibt offen (wie beim
+      // Verschieben per Drag & Drop).
       renderFolderMenu();
       renderLibraryList();
     });

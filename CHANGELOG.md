@@ -1,9 +1,14 @@
 # Changelog Taktikboard
 
-Stand: 28.11.2026 (Produktion = `main`).
+Stand: 29.11.2026 (Produktion = `main`).
 Zu jeder Änderung steht, **wie du sie prüfen kannst**. Mit ⚠️ markierte Punkte habe ich nur lokal/ohne echte Daten getestet.
 
 ## 1. Letzte Änderungen (Nov 2026)
+
+### Verschieben in einen Ordner: Ordner bleiben, wie sie sind (29.11.2026)
+- Beim Verschieben einer Taktik per Drag & Drop in einen anderen Ordner bleibt der **Zielordner zu** und der Ordner, aus dem du verschiebst, **bleibt offen**. Gleiches gilt für „In Ordner speichern“ → „+ Neuer Ordner…“: Der neue Ordner wird nicht mehr automatisch geöffnet.
+- Ordner öffnest du selbst per Klick (wie bisher ist immer nur einer offen).
+- Prüfen: Ordner A öffnen, Taktik auf Ordner B ziehen → A bleibt offen (Taktik dort weg), B bleibt zu. B öffnen → Taktik ist da.
 
 ### Taktiken behalten ihre Spielerinnen, Startelf nur auf Knopfdruck (28.11.2026)
 - Beim Öffnen einer Taktik wird **nicht mehr** automatisch mit der Startelf abgeglichen. Eine Taktik behält die Spielerinnen, mit denen sie angelegt wurde, auch wenn sich Kader oder Startelf ändern.
