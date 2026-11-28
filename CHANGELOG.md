@@ -1,9 +1,16 @@
 # Changelog Taktikboard
 
-Stand: 14.11.2026 (Produktion = `main`).
+Stand: 28.11.2026 (Produktion = `main`).
 Zu jeder Änderung steht, **wie du sie prüfen kannst**. Mit ⚠️ markierte Punkte habe ich nur lokal/ohne echte Daten getestet.
 
 ## 1. Letzte Änderungen (Nov 2026)
+
+### Taktiken behalten ihre Spielerinnen, Startelf nur auf Knopfdruck (28.11.2026)
+- Beim Öffnen einer Taktik wird **nicht mehr** automatisch mit der Startelf abgeglichen. Eine Taktik behält die Spielerinnen, mit denen sie angelegt wurde, auch wenn sich Kader oder Startelf ändern.
+- Neuer Button **„Aktuelle Startelf laden“** im Panel „Kader“: Spielerinnen, die nicht mehr in der Startelf sind, werden zu Platzhaltern (?) an derselben Stelle, in allen Frames. Nummer und Name der übrigen werden aus dem Kader aktualisiert. Vorher erscheint eine Zusammenfassung. Rückgängig ist möglich.
+- Platzhalter befüllen: Spielerin aus der Kader-Liste auf das „?“ ziehen. Das gilt für alle Frames.
+- Hinweis: Was der alte automatische Abgleich schon entfernt hat, kommt nicht von selbst zurück (ggf. aus dem Backup holen).
+- Prüfen (mit einer Kopie): Taktik öffnen, im Team-Reiter eine Spielerin daraus aus der Startelf nehmen und eine andere hinzufügen → Taktik neu öffnen: unverändert. „Aktuelle Startelf laden“ → Zusammenfassung → „Laden“ → entfernte Spielerin ist „?“. Neue Spielerin auf das „?“ ziehen → in allen Frames besetzt. Rückgängig testen.
 
 ### Neuer Frame übernimmt die Einstellungen des aktuellen Frames (14.11.2026)
 - „Neuer Frame“ übernimmt jetzt Standzeit und Übergangszeit des aktuellen Frames (vorher immer 1,0 s / 1,0 s), dazu wie bisher alle Positionen und zusätzlich die Kurven der Laufwege.

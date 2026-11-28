@@ -1519,7 +1519,9 @@
         <h2 class="panel-title">Kader</h2>
         <div id="rosterQuickEmpty" class="hint">Noch keine Spieler:innen im Team-Reiter angelegt.</div>
         <div id="rosterQuickList" class="roster-chip-list hidden"></div>
-        <div class="hint" id="rosterQuickHint" style="margin-top:0;">Spielerin auf das Feld oder auf ein Icon ziehen. Ausgegraut = schon in der Taktik; auf ein anderes Icon ziehen tauscht die Positionen.</div>
+        <div class="hint" id="rosterQuickHint" style="margin-top:0;">Spielerin auf das Feld oder auf ein Icon ziehen. Ausgegraut = schon in der Taktik; auf ein anderes Icon ziehen tauscht die Positionen. Platzhalter (?) mit einer Spielerin aus der Liste befüllen.</div>
+        <button type="button" class="btn btn-ghost btn-sm btn-block" id="loadStartelfBtn" style="margin-top:8px;" title="Gleicht diese Taktik mit der aktuellen Startelf ab: Spielerinnen, die nicht mehr in der Startelf sind, werden zu Platzhaltern (Positionen in allen Frames bleiben). Nummer und Name der übrigen werden aktualisiert. Neue Spielerinnen ziehst du selbst auf die Platzhalter.">Aktuelle Startelf laden</button>
+        <div class="hint hidden" id="loadStartelfStatus" style="margin-top:6px;"></div>
       </section>
       <section class="panel" id="inspector">
         <h2 class="panel-title" id="inspectorTitle">Auswahl</h2>
@@ -3408,7 +3410,10 @@
     rebuildLayersList();
     render();
     suppressAutosave = false;
-    syncTeamAPlayersWithStartelf();
+    // Bewusst KEIN automatischer Abgleich mit der aktuellen Startelf: Eine
+    // Taktik behält die Spielerinnen, mit denen sie angelegt wurde. Den
+    // aktuellen Kader lädt erst der Button „Aktuelle Startelf laden“
+    // (siehe loadStartelfIntoTactic).
     // Undo/Redo gilt nur innerhalb der gerade bearbeiteten Taktik — beim
     // Laden einer anderen (oder einer neuen, leeren) Taktik ergibt ein
     // "Rückgängig" zurück in eine vorherige Taktik keinen Sinn, daher
@@ -3580,6 +3585,8 @@
   const rosterQuickEmpty = document.getElementById('rosterQuickEmpty');
   const rosterQuickList = document.getElementById('rosterQuickList');
   const rosterQuickHint = document.getElementById('rosterQuickHint');
+  const loadStartelfBtn = document.getElementById('loadStartelfBtn');
+  const loadStartelfStatus = document.getElementById('loadStartelfStatus');
   const rosterFormTitle = document.getElementById('rosterFormTitle');
   const rosterFirstNameInput = document.getElementById('rosterFirstNameInput');
   const rosterLastNameInput = document.getElementById('rosterLastNameInput');
@@ -6270,42 +6277,90 @@
     if (state.selectedId === id) state.selectedId = null;
   }
 
-  // Gleicht die mit dem Kader verknüpften Team-A-Spieler einer frisch
-  // geladenen Taktik mit der aktuellen Startelf ab: Nicht mehr aufgestellte
-  // werden entfernt; fehlende Startelf-Spieler:innen werden nur ergänzt,
-  // wenn die Taktik vorher eine volle 11er-Besetzung hatte (damit
-  // bewusst unvollständige Skizzen nicht aufgefüllt werden).
-  function syncTeamAPlayersWithStartelf() {
-    // Kader noch nicht (oder nicht erfolgreich) geladen, oder keine Startelf
-    // festgelegt: nichts anfassen, sonst würden alle Spieler entfernt.
-    if (rosterLoadFailed || roster.length === 0 || !roster.some((p) => p.starting)) return;
-    const linkedTeamAEls = () =>
-      state.elements.filter((el) => el.type === 'player' && el.team === 'A' && el.rosterId);
-    const hadFullStartelf = new Set(linkedTeamAEls().map((el) => el.rosterId)).size === 11;
-    const startingIds = new Set(roster.filter((p) => p.starting).map((p) => p.id));
-    let changed = false;
+  // Lädt die aktuelle Startelf in die offene Taktik — nur auf Knopfdruck
+  // („Aktuelle Startelf laden“), nie automatisch beim Öffnen, damit eine
+  // gespeicherte Taktik ihre ursprüngliche Besetzung behält.
+  //  - Spielerinnen, die noch in der Startelf sind: bleiben; Nummer und
+  //    Name werden aus dem Kader aufgefrischt.
+  //  - Nicht mehr aufgestellte (oder gelöschte): werden an Ort und Stelle
+  //    zum Platzhalter — dasselbe Element, daher bleiben die Positionen in
+  //    allen Frames erhalten. Befüllt wird über die Kader-Karte
+  //    (fillPlaceholderWithRosterPlayer), was ebenfalls alle Frames betrifft.
+  //  - Neue Startelf-Spielerinnen werden nicht automatisch platziert.
+  function showLoadStartelfStatus(text) {
+    loadStartelfStatus.textContent = text;
+    loadStartelfStatus.classList.toggle('hidden', !text);
+  }
 
-    linkedTeamAEls().forEach((el) => {
-      if (!startingIds.has(el.rosterId)) { removeElementById(el.id); changed = true; }
+  function playerDisplayName(el, p) {
+    if (p) return [p.firstName, p.lastName].filter(Boolean).join(' ') || `#${el.label || '–'}`;
+    return (el.subLabel || '').trim() || `#${el.label || '–'}`;
+  }
+
+  async function loadStartelfIntoTactic() {
+    showLoadStartelfStatus('');
+    // Kader nicht (erfolgreich) geladen oder keine Startelf festgelegt:
+    // nichts anfassen, sonst würden alle Spielerinnen zu Platzhaltern.
+    if (rosterLoadFailed) { showLoadStartelfStatus('Kader konnte nicht geladen werden — bitte Seite neu laden.'); return; }
+    if (roster.length === 0 || !roster.some((p) => p.starting)) {
+      showLoadStartelfStatus('Keine Startelf festgelegt — im Team-Reiter Spielerinnen als Startelf markieren.');
+      return;
+    }
+    const startingById = new Map(roster.filter((p) => p.starting).map((p) => [p.id, p]));
+    const linked = state.elements.filter((el) => el.type === 'player' && el.team === 'A' && el.rosterId);
+    if (linked.length === 0) {
+      showLoadStartelfStatus('In dieser Taktik sind keine Spielerinnen aus dem Kader. Ziehe sie aus der Liste aufs Feld.');
+      return;
+    }
+    const keep = linked.filter((el) => startingById.has(el.rosterId));
+    const replace = linked.filter((el) => !startingById.has(el.rosterId));
+    const replaceNames = replace.map((el) => playerDisplayName(el, roster.find((r) => r.id === el.rosterId)));
+
+    const ok = await confirmModal({
+      title: 'Aktuelle Startelf laden',
+      text: replace.length === 0
+        ? `Alle ${keep.length} Spielerinnen dieser Taktik stehen in der aktuellen Startelf. Nummer und Name werden aus dem Kader aktualisiert.`
+        : `${keep.length === 1 ? '1 Spielerin bleibt' : `${keep.length} Spielerinnen bleiben`} (Nummer und Name werden aktualisiert). ` +
+          (replace.length === 1
+            ? `1 Spielerin ist nicht mehr in der Startelf und wird zum Platzhalter: ${replaceNames[0]}. `
+            : `${replace.length} sind nicht mehr in der Startelf und werden zu Platzhaltern: ${replaceNames.join(', ')}. `) +
+          'Die Positionen in allen Frames bleiben erhalten; die Platzhalter befüllst du über die Kader-Liste.',
+      confirmLabel: 'Laden',
+    });
+    if (!ok) return;
+
+    keep.forEach((el) => {
+      const p = startingById.get(el.rosterId);
+      el.label = p.number == null ? '' : String(p.number);
+      el.subLabel = subLabelForRosterPlayer(p);
+      el.subLabelSource = subLabelMode;
+      if (p.position1 === 'TW' || p.position2 === 'TW') el.isGoalkeeper = true;
+      else delete el.isGoalkeeper;
+    });
+    replace.forEach((el) => {
+      // Wie deleteSelected() bei einem besetzten Platzhalter.
+      delete el.rosterId;
+      delete el.isGoalkeeper;
+      delete el.subLabelSource;
+      el.placeholder = true;
+      el.slotPlaceholder = true;
+      el.label = '?';
+      el.subLabel = el.templateRole ? (STANDARD_ROLE_LABELS[el.templateRole] || '') : '';
     });
 
-    if (hadFullStartelf) {
-      const presentIds = new Set(linkedTeamAEls().map((el) => el.rosterId));
-      roster.filter((p) => p.starting && !presentIds.has(p.id)).forEach((p) => {
-        addRosterPlayerToField(p, computeDefaultElementPosition(), true);
-        changed = true;
-      });
-    }
-
-    if (changed) {
-      state.selectedId = null;
-      updateInspector();
-      rebuildFramesList();
-      rebuildLayersList();
-      render();
-      scheduleAutosave();
-    }
+    state.selectedId = null;
+    updateInspector();
+    rebuildFramesList();
+    rebuildLayersList();
+    renderRosterQuickList();
+    render();
+    scheduleAutosave();
+    showLoadStartelfStatus(replace.length === 0
+      ? 'Startelf geladen — alle Spielerinnen sind noch aufgestellt.'
+      : `Startelf geladen — ${replace.length} Platzhalter (?) zu befüllen: Spielerin aus der Liste darauf ziehen.`);
   }
+
+  loadStartelfBtn.addEventListener('click', loadStartelfIntoTactic);
 
   function deleteSelected() {
     if (!state.selectedId) return;

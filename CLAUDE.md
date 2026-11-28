@@ -4,13 +4,15 @@
 
 Taktiktafel für Fußball-Trainer:innen (Next.js 16, Neon-Postgres, Vercel Hobby). Deutsche UI und Kommentare. Einzelnutzer, Login über Zugangscode.
 
-## Stand (10.11.2026)
+## Stand (28.11.2026)
 
 Produktion = Branch `main`, deployt automatisch über Vercel (Projekt `svkt-taktikboard`, Team ATHLYZER). Aktueller Stand und Prüfliste: siehe `CHANGELOG.md`.
 
 Funktionsumfang: Taktik-Editor mit Frames, Bibliothek mit Ordnern, Vorlagen mit Platzhaltern und Rollen-Zuteilung, Kader mit 10 Standard-Attributen, Partien-Bereich, GIF-Export.
 
 Am 10.11.2026 aufgeräumt: einmalige Migrations-Route `/api/admin/migrate-gifs` entfernt (deployt), alle gemergten Feature-Branches lokal und auf GitHub gelöscht (nur noch `main`). CLAUDE.md wird mit dem Skill `projektstand` (`.claude/skills/projektstand/`) gepflegt.
+
+Seit dem 14.11.2026 in Produktion (`main` = `603d2a9`): neue Vorlagen-Rolle „Manndeckung“; „Neuer Frame“ übernimmt Standzeit, Übergangszeit und Kurven des aktuellen Frames. Details im `CHANGELOG.md`.
 
 ## Architektur (wichtig)
 
@@ -27,11 +29,11 @@ Am 10.11.2026 aufgeräumt: einmalige Migrations-Route `/api/admin/migrate-gifs` 
 
 ## Entscheidungen
 
-- **Elemente gehören pro Frame**: Ein Element steht nur in den Frames, in denen `frame.pos[id]` existiert. Neue Elemente erscheinen nur auf dem aktuellen Frame, ein neuer Frame kopiert den aktuellen.
+- **Elemente gehören pro Frame**: Ein Element steht nur in den Frames, in denen `frame.pos[id]` existiert. Neue Elemente erscheinen nur auf dem aktuellen Frame, ein neuer Frame kopiert den aktuellen, und zwar mit allen Frame-Einstellungen (Positionen, Zeiten, Kurven; seit 14.11.2026). Farben, Hintergrund, Schriftgröße sind Element-Eigenschaften und gelten in allen Frames gleich.
 - **Vorlagen dürfen nie verloren gehen.** Sie sind normale Taktiken mit `isTemplate: true`. Schutzmaßnahmen: Lösch-Warnung, Buttons „Vorlagen sichern“/„Importieren“, Backups vor riskanten Eingriffen.
 - **GIF-Blobs werden nie beim Ersetzen gelöscht** (veraltete Tabs haben sonst aktuelle GIFs vernichtet), beim Löschen eines Eintrags nur wenn kein anderer Eintrag die URL nutzt. Kopien teilen sich die GIF-URL.
 - **Migrationen ändern nur das Feld `gif`** (`jsonb_set`), nie Elemente/Frames/Vorlagen-Flag.
-- Startelf-Abgleich nur beim Öffnen einer Taktik und nur für die geöffnete (nicht live, nicht für alle). Auffüllen nur, wenn die Taktik vorher 11 verknüpfte Spielerinnen hatte.
+- **Taktiken behalten ihre Spielerinnen** (seit 28.11.2026; ersetzt frühere Regel „Startelf-Abgleich beim Öffnen einer Taktik, Auffüllen bei voller 11“, weil sich gespeicherte Taktiken dadurch ungewollt veränderten). Kein automatischer Abgleich. Der Button „Aktuelle Startelf laden“ (`loadStartelfIntoTactic`) macht nicht mehr aufgestellte Spielerinnen in-place zu Platzhaltern (Positionen in allen Frames bleiben) und frischt Nummer/Name der übrigen auf. Neue Spielerinnen werden nicht automatisch eingesetzt, sondern per Kader-Karte auf die Platzhalter gezogen.
 - Änderungen immer erst auf eigenem Branch, dann nur nach ausdrücklicher Freigabe per Fast-Forward in `main`.
 - Der Spielfeldplatz wird im Hochformat gedreht gezeichnet (screenX folgt Meter-y, screenY folgt Meter-x), Text aufrecht. Das betrifft Textbox-Maße.
 - Der Projektstand wird in den vorhandenen Abschnitten dieser Datei gepflegt (Skill `projektstand`), nicht in einem eigenen Abschnitt; Details und Prüfhinweise stehen im `CHANGELOG.md`.
@@ -42,7 +44,7 @@ Am 10.11.2026 aufgeräumt: einmalige Migrations-Route `/api/admin/migrate-gifs` 
 2. **(Nutzer)** Im Vercel-Dashboard die Test-Variablen `AUTH_PASSCODE` und `AUTH_SECRET` (Preview, Branch `fast-origin-transfer`) löschen. Der Branch selbst ist schon gelöscht, die Variablen nicht. Der verbundene Vercel-MCP-Zugang sieht das Projekt nicht, daher nur im Dashboard möglich.
 3. **(Nutzer)** Fast Origin Transfer über einige Tage unter Usage beobachten (Ziel: deutlich unter dem Hobby-Limit von 10 GB/Monat).
 4. **(Nutzer)** Nach jedem Deploy alle offenen Editor-Tabs neu laden (veraltete Tabs können alten Stand zurückschreiben).
-5. Prüfrunde mit echten Daten (lokal nicht möglich), Claude bereitet eine Checkliste vor: Abspielen/GIF-Export bei Elementen, die nur auf einzelnen Frames stehen; Drag & Drop mit echter Maus (Ordner sortieren/verschieben, Kader-Tausch); Kader-/Vorlagen-Abläufe; sehr große Schrift in Markierungen (steht über die Form hinaus, ok so?).
+5. **(Nutzer)** Prüfrunde mit echten Daten nach der Checkliste `PRUEFLISTE.md` (Projektordner, nicht im Repo). Zusätzlich prüfen: Kurven-Übernahme bei „Neuer Frame“ mit echter Maus; automatische Besetzung der Rolle „Manndeckung“. Offene Frage darin: sehr große Schrift steht über die Form hinaus, ok so? Nicht bestätigt, ob Punkte 1, 2 und 5 schon erledigt sind.
 6. Vorschlag, nicht bestätigt: Versionsprüfung beim Speichern (Server lehnt Schreibzugriffe veralteter Tabs ab), damit Punkt 4 keine Gewohnheit mehr sein muss.
 7. Offen aus früheren Ideen: Rolle direkt in der Live-Ansicht tauschen; automatische „beste Startelf für Standards“ als eigener Bericht ohne Vorlage.
 8. Optional später: Aufräumroutine für verwaiste Blob-Dateien (alte GIFs bleiben beim Neu-Erzeugen im Store liegen; 1 GB Speicher reicht lange, ca. 1 MB je GIF).
